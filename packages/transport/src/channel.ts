@@ -37,6 +37,16 @@ export interface ScuteChannel {
 /**
  * Connect to a scute/freehold node via WebTransport.
  *
+ * The URL should use the primary subdomain (`{hash}.freehold.lit.app`).
+ * Freehold creates three DNS names per server:
+ *
+ * - `{hash}.freehold.lit.app` — A → relay IP, with SVCB records for racing relay + direct
+ * - `{hash}.relay.freehold.lit.app` — A → relay IP (guaranteed relay path)
+ * - `{hash}.home.freehold.lit.app` — A → **server's real public IP** (direct, bypasses relay)
+ *
+ * The `.home` A record contains the server's actual public IP, learned from the
+ * UDP registration source address. SVCB-aware browsers race both paths automatically.
+ *
  * ```js
  * import { connect } from '@scute/transport'
  *

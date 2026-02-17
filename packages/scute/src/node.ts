@@ -40,6 +40,18 @@ export class FreeholdNode extends EventEmitter {
 /**
  * Expose a local port to the internet via freehold.
  *
+ * When the relay assigns a subdomain, three DNS names are created:
+ *
+ * | FQDN | A record | Purpose |
+ * |------|----------|---------|
+ * | `{hash}.freehold.lit.app` | relay IP | Primary — browsers race relay + direct via SVCB |
+ * | `{hash}.relay.freehold.lit.app` | relay IP | Guaranteed relay path (always works) |
+ * | `{hash}.home.freehold.lit.app` | **server's real IP** | Direct path (bypasses relay) |
+ *
+ * The `.home` A record contains the server's actual public IP address, learned
+ * from the UDP registration source address. SVCB-aware browsers automatically
+ * race both paths on the primary domain.
+ *
  * ```js
  * import { scute } from 'scute'
  *
