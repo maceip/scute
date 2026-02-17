@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scute Hello World</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0a0a0a; color: #e5e5e5; padding: 40px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .subtitle { color: #888; margin-bottom: 32px; }
+    #log { background: #1a1a1a; border-radius: 8px; padding: 16px; font-family: monospace;
+           font-size: 14px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; }
+    .controls { margin-bottom: 16px; display: flex; gap: 8px; }
+    button { background: #2563eb; color: white; border: none; padding: 8px 16px;
+             border-radius: 6px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    input { background: #1a1a1a; color: #e5e5e5; border: 1px solid #333; padding: 8px 12px;
+            border-radius: 6px; font-size: 14px; flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>Scute Hello World</h1>
+  <p class="subtitle">Browser ↔ Server via WebTransport over QUIC/H3</p>
+
+  <div class="controls">
+    <button id="connectBtn" onclick="doConnect()">Connect via WebTransport</button>
+    <input id="msgInput" placeholder="Type a message..." disabled>
+    <button id="sendBtn" onclick="doSend()" disabled>Send</button>
+  </div>
+
+  <div id="log"></div>
+
+  <script type="module">
+    const log = document.getElementById('log');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const connectBtn = document.getElementById('connectBtn');
+
+    let channel = null;
+
+    function appendLog(msg) {
+      log.textContent += msg + '\n';
+      log.scrollTop = log.scrollHeight;
+    }
+
+    window.doConnect = async function() {
+      try {
+        // Connect using WebTransport to the same origin
+        const url = window.location.origin.replace('http', 'https');
+        appendLog(`Connecting to ${url}...`);
+
+        const wt = new WebTransport(url);
+        await wt.ready;
+        appendLog('Connected!');
+
+        connectBtn.disabled = true;
+        msgInput.disabled = false;
+        sendBtn.disabled = false;
+
+        // Open a bidi stream
+        const stream = await wt.createBidirectionalStream();
+        const writer = stream.writable.getWriter();
+        const reader = stream.readable.getReader();
+
+        channel = { writer, reader, wt };
+
+        // Read loop
+        (async () => {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const text = new TextDecoder().decode(value);
+            appendLog(`← ${text}`);
+          }
+          appendLog('Stream closed');
+        })();
+
+        wt.closed.then(() => {
+          appendLog('Connection closed');
+          connectBtn.disabled = false;
+          msgInput.disabled = true;
+          sendBtn.disabled = true;
+          channel = null;
+        });
+
+      } catch (err) {
+        appendLog(`Error: ${err.message}`);
+      }
+    };
+
+    window.doSend = async function() {
+      if (!channel) return;
+      const msg = msgInput.value;
+      if (!msg) return;
+      msgInput.value = '';
+
+      appendLog(`→ ${msg}`);
+      const encoded = new TextEncoder().encode(msg);
+      await channel.writer.write(encoded);
+    };
+
+    msgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') window.doSend();
+    });
+
+    appendLog('Ready. Click "Connect via WebTransport" to start.');
+  </script>
+</body>
+</html>

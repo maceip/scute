@@ -1,0 +1,11 @@
+{
+  "name": "scute-hello-world",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "scute": "file:../../packages/scute"
+  }
+}

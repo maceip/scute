@@ -1,0 +1,40 @@
+{
+  "name": "scute",
+  "version": "0.1.0",
+  "description": "Expose any local server to the internet over QUIC/H3 — powered by freehold",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "scute": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "optionalDependencies": {
+    "@scute/darwin-arm64": "0.1.0",
+    "@scute/darwin-x64": "0.1.0",
+    "@scute/linux-arm64": "0.1.0",
+    "@scute/linux-riscv64": "0.1.0",
+    "@scute/linux-x64": "0.1.0",
+    "@scute/win32-arm64": "0.1.0",
+    "@scute/win32-x64": "0.1.0"
+  },
+  "keywords": [
+    "freehold",
+    "tunnel",
+    "quic",
+    "h3",
+    "webtransport"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "typescript": "^5.9.3"
+  }
+}

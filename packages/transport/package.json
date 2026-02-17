@@ -1,0 +1,26 @@
+{
+  "name": "@scute/transport",
+  "version": "0.1.0",
+  "description": "Browser-side WebTransport client for scute/freehold — WebSocket-like API over QUIC/H3",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "webtransport",
+    "quic",
+    "h3",
+    "freehold",
+    "scute"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
